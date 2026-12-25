@@ -28,6 +28,10 @@ code {
   border-radius: 6px 6px 0px 0px;
 }
 
+.padding-25 {
+  margin: .25rem;
+}
+
 .cute-button {
   font-size: 1.25rem;
   cursor: pointer;
@@ -39,5 +43,13 @@ code {
   min-width: fit-content;
   width: 10rem;
 
-  box-shadow: 0 5px 8px rgba(84, 52, 117, 0.7), inset 0 3px 4px rgba(255, 255, 255, 0.45), inset 0 -4px 6px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 5px 8px rgba(84, 52, 117, 0.7), inset 0 3px 4px rgba(244, 179, 247, 0.45), inset 0 -4px 6px rgba(65, 28, 75, 0.6);
+}
+
+.cute-input {
+  font-size: 1rem;
+  color: rgba(84, 52, 117);
+  border: 2px solid #A580CA;
+  border-radius: 5px;
+  padding: .5rem;
 }

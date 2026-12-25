@@ -2,6 +2,7 @@ import { useDrawing } from "../../context/DrawingContext/DrawingContext";
 import { HexColorPicker } from "react-colorful";
 import { ToolBarStyled } from "./ToolBarStyled.styled";
 import NavBar from "../NavBar/NavBar";
+import MusicPlayer from "../MusicPlayer/MusicPlayer";
 
 const ToolBar = () => {
     const {
@@ -31,6 +32,8 @@ const ToolBar = () => {
                     Undo
                 </button>
             </div>
+
+            <MusicPlayer />
         </ToolBarStyled>
     )
 }

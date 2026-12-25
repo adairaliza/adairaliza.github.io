@@ -6,10 +6,6 @@ export const ToolBarStyled = styled.section`
     margin-right: 1rem;
     background: #ecdcff;
 
-    .padding-25 {
-        margin: .25rem;
-    }
-
     .toolbar-selections {
         display: flex;
         flex-direction: column;
