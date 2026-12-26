@@ -14,7 +14,12 @@ export function createRoom(roomId: string) {
 
     const provider = new WebrtcProvider(
         `my-drawing-app-${roomId}`,
-        doc
+        doc,
+        {
+            signaling: [
+                "https://y-webrtc-signaling-2q8s.onrender.com"
+            ]
+        }
     );
 
     const messages = doc.getArray<string>("test-messages");
