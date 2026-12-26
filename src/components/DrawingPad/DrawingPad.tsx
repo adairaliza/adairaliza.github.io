@@ -1,80 +1,142 @@
-import { useEffect, useRef, useState } from 'react';
-import { Layer, Line, Stage } from 'react-konva';
-import { useDrawing } from '../../context/DrawingContext/DrawingContext';
-import { DrawingPadStyled, CanvasStyled } from './DrawingPad.styled';
-import NavBar from '../NavBar/NavBar';
+import { useEffect, useRef, useState } from "react";
+import { Layer, Line, Stage } from "react-konva";
+
+import NavBar from "../NavBar/NavBar";
+
+import { useDrawing } from "../../context/DrawingContext";
+import { useCollaboration } from "../../context/CollaborationContext";
+
+import { Stroke } from "../../collaboration/createRoom";
+
+import { DrawingPadStyled, CanvasStyled } from "./DrawingPad.styled";
 
 const DrawingPad = () => {
-    const { selectedTool, selectedColor, brushSize, setUndo } = useDrawing();
-    const [lines, setLines] = useState<any[]>([]);
+    const {
+        selectedTool,
+        selectedColor,
+        brushSize
+    } = useDrawing();
+
+    const room = useCollaboration();
+
+    const [lines, setLines] = useState<Stroke[]>([]);
+    const [activeStroke, setActiveStroke] = useState<Stroke | null>(null);
+
     const isDrawing = useRef(false);
 
     useEffect(() => {
-        setUndo(() => () => {
-            setLines((prevLines) => prevLines.slice(0, -1));
-        });
-    }, [setUndo]);
+        if (!room) return;
+
+        const syncStrokes = () => {
+            setLines(room.strokes.toArray());
+        };
+
+        room.strokes.observe(syncStrokes);
+        syncStrokes();
+
+        return () => {
+            room.strokes.unobserve(syncStrokes);
+        };
+    }, [room]);
 
     const handleMouseDown = (event: any) => {
+        if (!room) return;
+
+        const stage = event.target.getStage();
+        const pos = stage.getPointerPosition();
+
+        if (!pos) return;
+
         isDrawing.current = true;
-        const pos = event.target.getStage().getPointerPosition();
-        setLines([
-            ...lines,
-            {
-                tool: selectedTool,
-                color: selectedColor,
-                brushSize: brushSize,
-                points: [pos.x, pos.y]
-            }
-        ]);
+
+        setActiveStroke({
+            id: crypto.randomUUID(),
+            tool: selectedTool as "brush" | "eraser",
+            color: selectedColor,
+            brushSize: brushSize,
+            points: [pos.x, pos.y]
+        });
     };
 
     const handleMouseMove = (event: any) => {
         if (!isDrawing.current) return;
 
-        event.evt.preventDefault(); // prevents scrolling on touch devices
+        event.evt.preventDefault();
 
         const stage = event.target.getStage();
         const point = stage.getPointerPosition();
 
-        let lastLine = lines[lines.length - 1];
-        lastLine.points = lastLine.points.concat([point.x, point.y]);
+        if (!point) return;
 
-        lines.splice(lines.length - 1, 1, lastLine);
-        setLines(lines.concat());
+        setActiveStroke((previousStroke) => {
+            if (!previousStroke) return null;
+
+            return {
+                ...previousStroke,
+                points: [
+                    ...previousStroke.points,
+                    point.x,
+                    point.y
+                ]
+            };
+        });
     };
 
     const handleMouseUp = () => {
+        if (!isDrawing.current) return;
+
         isDrawing.current = false;
+
+        if (activeStroke && room) {
+            room.doc.transact(() => {
+                room.strokes.push([activeStroke]);
+            }, room.undoOrigin);
+        }
+
+        setActiveStroke(null);
     };
 
-    return (
-        <DrawingPadStyled className="box-shadow" width={window.innerWidth * .75} >
+    const renderedLines = activeStroke
+        ? [...lines, activeStroke]
+        : lines;
 
+    return (
+        <DrawingPadStyled
+            className="box-shadow"
+            width={window.innerWidth * 0.75}
+        >
             <NavBar />
-            <CanvasStyled height={window.innerHeight * .85}>
+
+            <CanvasStyled height={window.innerHeight * 0.85}>
                 <Stage
                     width={window.innerWidth}
                     height={window.innerHeight}
                     onMouseDown={handleMouseDown}
                     onMouseMove={handleMouseMove}
-                    onMouseup={handleMouseUp}
+                    onMouseUp={handleMouseUp}
+                    onMouseLeave={handleMouseUp}
                     onTouchStart={handleMouseDown}
                     onTouchMove={handleMouseMove}
                     onTouchEnd={handleMouseUp}
                 >
                     <Layer>
-                        {lines.map((line, i) => (
+                        {renderedLines.map((line) => (
                             <Line
-                                key={i}
+                                key={line.id}
                                 points={line.points}
-                                stroke={line.tool === "eraser" ? "#fff" : line.color}
-                                strokeWidth={brushSize}
+                                stroke={
+                                    line.tool === "eraser"
+                                        ? "#fff"
+                                        : line.color
+                                }
+                                strokeWidth={line.brushSize}
                                 tension={0.5}
                                 lineCap="round"
                                 lineJoin="round"
                                 globalCompositeOperation={
-                                    line.tool === 'eraser' ? 'destination-out' : 'source-over'
+                                    line.tool === "eraser"
+                                        ? "destination-out"
+                                        : "source-over"
                                 }
                             />
                         ))}
@@ -82,8 +144,7 @@ const DrawingPad = () => {
                 </Stage>
             </CanvasStyled>
         </DrawingPadStyled>
-    )
-}
-
+    );
+};
 
 export default DrawingPad;
