@@ -106,43 +106,44 @@ const DrawingPad = () => {
             width={window.innerWidth * 0.75}
         >
             <NavBar />
-
-            <CanvasStyled height={window.innerHeight * 0.85}>
-                <Stage
-                    width={window.innerWidth}
-                    height={window.innerHeight}
-                    onMouseDown={handleMouseDown}
-                    onMouseMove={handleMouseMove}
-                    onMouseUp={handleMouseUp}
-                    onMouseLeave={handleMouseUp}
-                    onTouchStart={handleMouseDown}
-                    onTouchMove={handleMouseMove}
-                    onTouchEnd={handleMouseUp}
-                >
-                    <Layer>
-                        {renderedLines.map((line) => (
-                            <Line
-                                key={line.id}
-                                points={line.points}
-                                stroke={
-                                    line.tool === "eraser"
-                                        ? "#fff"
-                                        : line.color
-                                }
-                                strokeWidth={line.brushSize}
-                                tension={0.5}
-                                lineCap="round"
-                                lineJoin="round"
-                                globalCompositeOperation={
-                                    line.tool === "eraser"
-                                        ? "destination-out"
-                                        : "source-over"
-                                }
-                            />
-                        ))}
-                    </Layer>
-                </Stage>
-            </CanvasStyled>
+            <div id="canvas-wrapper">
+                <CanvasStyled height={window.innerHeight * 0.85}>
+                    <Stage
+                        width={window.innerWidth}
+                        height={window.innerHeight}
+                        onMouseDown={handleMouseDown}
+                        onMouseMove={handleMouseMove}
+                        onMouseUp={handleMouseUp}
+                        onMouseLeave={handleMouseUp}
+                        onTouchStart={handleMouseDown}
+                        onTouchMove={handleMouseMove}
+                        onTouchEnd={handleMouseUp}
+                    >
+                        <Layer>
+                            {renderedLines.map((line) => (
+                                <Line
+                                    key={line.id}
+                                    points={line.points}
+                                    stroke={
+                                        line.tool === "eraser"
+                                            ? "#fff"
+                                            : line.color
+                                    }
+                                    strokeWidth={line.brushSize}
+                                    tension={0.5}
+                                    lineCap="round"
+                                    lineJoin="round"
+                                    globalCompositeOperation={
+                                        line.tool === "eraser"
+                                            ? "destination-out"
+                                            : "source-over"
+                                    }
+                                />
+                            ))}
+                        </Layer>
+                    </Stage>
+                </CanvasStyled>
+            </div>
         </DrawingPadStyled>
     );
 };

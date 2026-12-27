@@ -3,7 +3,7 @@ I also want to design a cute lil space online we can call our own and share buil
 
 ### to-do list:
 - [x] brush size change
-- [ ] canvas size fix
+- [x] canvas size fix
 - [ ] ability to see others cursors w/ names attached
 - [ ] create / join a room (UUID generation)
 - [ ] Sound effects (with ability to turn on/off)

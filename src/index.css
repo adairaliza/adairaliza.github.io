@@ -53,3 +53,26 @@ code {
   border-radius: 5px;
   padding: .5rem;
 }
+
+/* i will defend scrollbar restyling with my life */
+/* FIREFOX */
+* {
+  scrollbar-width: 6px;
+  background: none;
+  scrollbar-color: #ba6dcf79 #ffffff00;
+}
+
+/* CHROME, EDGE, SAFARI */
+*::-webkit-scrollbar {
+  width: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #ffffff00;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: #ba6dcf79;
+  border-radius: 10px;
+  border: 3px solid #ffffff00;
+}
