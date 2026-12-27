@@ -14,7 +14,9 @@ const ToolBar = () => {
         selectedTool,
         setSelectedTool,
         selectedColor,
-        setSelectedColor
+        setSelectedColor,
+        brushSize,
+        setBrushSize
     } = useDrawing();
 
     const room = useCollaboration();
@@ -49,6 +51,7 @@ const ToolBar = () => {
             <NavBar />
             <HexColorPicker color={selectedColor} onChange={setSelectedColor} className="padding-25" />
             <div className="toolbar-selections">
+                <input type="range" className="slider" min="0" max="100" value={brushSize} onChange={(e) => setBrushSize(e.target.valueAsNumber)} />
                 <select
                     className="padding-25 cute-button"
                     value={selectedTool}
