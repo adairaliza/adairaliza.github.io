@@ -6,9 +6,17 @@ import NavBar from "../NavBar/NavBar";
 import { useDrawing } from "../../context/DrawingContext";
 import { useCollaboration } from "../../context/CollaborationContext";
 
-import { Stroke } from "../../collaboration/createRoom";
+import { IStroke } from "../../collaboration/createRoom";
 
 import { DrawingPadStyled, CanvasStyled } from "./DrawingPad.styled";
+
+interface IRemoteCursor {
+    clientId: number;
+    name: string;
+    color: string;
+    x: number;
+    y: number;
+}
 
 const DrawingPad = () => {
     const {
@@ -16,11 +24,11 @@ const DrawingPad = () => {
         selectedColor,
         brushSize
     } = useDrawing();
-
     const room = useCollaboration();
 
-    const [lines, setLines] = useState<Stroke[]>([]);
-    const [activeStroke, setActiveStroke] = useState<Stroke | null>(null);
+    const [lines, setLines] = useState<IStroke[]>([]);
+    const [activeStroke, setActiveStroke] = useState<IStroke | null>(null);
+    const [remoteCursors, setRemoteCursors] = useState<IRemoteCursor[]>([]);
 
     const isDrawing = useRef(false);
 
@@ -38,6 +46,27 @@ const DrawingPad = () => {
             room.strokes.unobserve(syncStrokes);
         };
     }, [room]);
+
+    // useEffect(() => {
+    //     if (!room) return;
+
+    //     const syncCursors = () => {
+    //         const states = Array.from(room.awareness.getStates().entries());
+    //         const cursors: IRemoteCursor[] = states.filter(([clientId, state]) => {
+    //             return (
+    //                 clientId !== room.awareness.clientID &&
+    //                 state.user &&
+    //                 state.cursor
+    //             );
+    //         }).map(([clientId, state]) => ({
+    //             clientId,
+    //             name: state.user.name,
+    //             color: state.user.color,
+    //             x: state.cursor.x,
+    //             y: state.cursor.y
+    //         }));
+    //     }
+    // });
 
     const handleMouseDown = (event: any) => {
         if (!room) return;

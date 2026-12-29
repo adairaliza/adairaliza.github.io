@@ -6,7 +6,8 @@ I also want to design a cute lil space online we can call our own and share buil
 - [x] canvas size fix
 - [ ] ability to see others cursors w/ names attached
 - [ ] create / join a room (UUID generation)
-- [ ] Sound effects (with ability to turn on/off)
+- [ ] sound effects (with ability to turn on/off)
+- [ ] room update notifications
 - [ ] chatroom
 - [ ] download canvas button
 - [ ] stickers (upload and storage support)
