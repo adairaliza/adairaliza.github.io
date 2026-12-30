@@ -26,8 +26,8 @@ export function createRoom(roomId: string) {
         `my-drawing-app-${roomId}`,
         doc,
         {
-            signaling: ["ws://localhost:4444"]
-            // signaling: ["https://y-webrtc-signaling-2q8s.onrender.com"]
+            //signaling: ["ws://localhost:4444"]
+            signaling: ["https://y-webrtc-signaling-2q8s.onrender.com"]
         }
     );
 
