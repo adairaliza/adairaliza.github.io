@@ -1,17 +1,14 @@
 import { CollaborationProvider } from "../../context/CollaborationContext";
 import { DrawingProvider } from "../../context/DrawingContext";
-import DrawingPad from "../DrawingPad/DrawingPad";
-import ToolBar from "../ToolBar/ToolBar";
+import LandingScreen from "../LandingScreen/LandingScreen";
 import { MainStyled } from "./Main.styled";
 
 const Main = () => {
-
     return (
         <MainStyled>
             <CollaborationProvider>
                 <DrawingProvider>
-                    <ToolBar />
-                    <DrawingPad />
+                    <LandingScreen />
                 </DrawingProvider>
             </CollaborationProvider>
         </MainStyled>

@@ -9,15 +9,15 @@ export interface IStroke {
     points: number[];
 }
 
-// export interface ICollaborator {
-//     name: string;
-//     color: string;
-// }
+export interface ICollaborator {
+    name: string;
+    color: string;
+}
 
-// export interface ICursorPosition {
-//     x: number,
-//     y: number,
-// }
+export interface ICursorPosition {
+    x: number,
+    y: number,
+}
 
 export function createRoom(roomId: string) {
     const doc = new Doc();
@@ -26,27 +26,31 @@ export function createRoom(roomId: string) {
         `my-drawing-app-${roomId}`,
         doc,
         {
-            signaling: ["https://y-webrtc-signaling-2q8s.onrender.com"]
+            signaling: ["ws://localhost:4444"]
+            // signaling: ["https://y-webrtc-signaling-2q8s.onrender.com"]
         }
     );
 
-    // /* context of current user */
-    // let awareness = provider.awareness;
-    // const colors = [
-    //     "#910951",
-    //     "#f897ca",
-    //     "#4c042a",
-    //     "#7f3b63",
-    //     "#a57692",
-    //     "#7c4dff",
-    //     "#311B92",
-    //     "#b388ff",
-    // ];
+    /* context of current user */
+    let awareness = provider.awareness;
+    const colors = [
+        "#910951",
+        "#f897ca",
+        "#4c042a",
+        "#7f3b63",
+        "#a57692",
+        "#7c4dff",
+        "#b388ff",
+    ];
 
-    // let user: ICollaborator = {
-    //     name: `STRANGER DANGER#${Math.floor(Math.random() * 1000)}`,
-    //     color: colors[Math.floor(Math.random() * colors.length)]
-    // }
+    const getUsername = localStorage.getItem("lets-draw-username");
+
+    let user: ICollaborator = {
+        name: getUsername && getUsername.length > 0 ? getUsername : "",
+        color: colors[Math.floor(Math.random() * colors.length)]
+    }
+
+    awareness.setLocalStateField("user", user);
 
     const messages = doc.getArray<string>("test-messages");
     const strokes = doc.getArray<IStroke>("drawing-strokes");
@@ -72,11 +76,11 @@ export function createRoom(roomId: string) {
         strokes,
         undoManager,
         undoOrigin,
-        // awareness,
-        // user,
-        // updateUser(userDetail: ICollaborator) {
-        //     user = userDetail;
-        // },
+        awareness,
+        user,
+        updateUser(userDetail: ICollaborator) {
+            user = userDetail;
+        },
         destroy() {
             undoManager.destroy();
             provider.destroy();

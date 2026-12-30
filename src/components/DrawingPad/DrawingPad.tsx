@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Layer, Line, Stage } from "react-konva";
+import { Group, Layer, Line, Stage, Text, Wedge } from "react-konva";
 
 import NavBar from "../NavBar/NavBar";
 
@@ -26,6 +26,9 @@ const DrawingPad = () => {
     } = useDrawing();
     const room = useCollaboration();
 
+    const HEIGHT = 2160;
+    const WIDTH = 3840;
+
     const [lines, setLines] = useState<IStroke[]>([]);
     const [activeStroke, setActiveStroke] = useState<IStroke | null>(null);
     const [remoteCursors, setRemoteCursors] = useState<IRemoteCursor[]>([]);
@@ -47,26 +50,34 @@ const DrawingPad = () => {
         };
     }, [room]);
 
-    // useEffect(() => {
-    //     if (!room) return;
+    useEffect(() => {
+        if (!room) return;
 
-    //     const syncCursors = () => {
-    //         const states = Array.from(room.awareness.getStates().entries());
-    //         const cursors: IRemoteCursor[] = states.filter(([clientId, state]) => {
-    //             return (
-    //                 clientId !== room.awareness.clientID &&
-    //                 state.user &&
-    //                 state.cursor
-    //             );
-    //         }).map(([clientId, state]) => ({
-    //             clientId,
-    //             name: state.user.name,
-    //             color: state.user.color,
-    //             x: state.cursor.x,
-    //             y: state.cursor.y
-    //         }));
-    //     }
-    // });
+        const syncCursors = () => {
+            const states = Array.from(room.awareness.getStates().entries());
+            const cursors: IRemoteCursor[] = states.filter(([clientId, state]) => {
+                return (
+                    clientId !== room.awareness.clientID &&
+                    state.user &&
+                    state.cursor
+                );
+            }).map(([clientId, state]) => ({
+                clientId,
+                name: state.user.name,
+                color: state.user.color,
+                x: state.cursor.x,
+                y: state.cursor.y
+            }));
+            setRemoteCursors(cursors);
+        }
+
+        room.awareness.on("change", syncCursors);
+        syncCursors();
+
+        return () => {
+            room.awareness.off("change", syncCursors);
+        }
+    }, [room]);
 
     const handleMouseDown = (event: any) => {
         if (!room) return;
@@ -88,14 +99,20 @@ const DrawingPad = () => {
     };
 
     const handleMouseMove = (event: any) => {
-        if (!isDrawing.current) return;
-
-        event.evt.preventDefault();
+        if (!room) return;
 
         const stage = event.target.getStage();
         const point = stage.getPointerPosition();
-
         if (!point) return;
+
+        room.awareness.setLocalStateField("cursor", {
+            x: point.x,
+            y: point.y
+        });
+
+        if (!isDrawing.current) return;
+
+        event.evt.preventDefault();
 
         setActiveStroke((previousStroke) => {
             if (!previousStroke) return null;
@@ -110,6 +127,13 @@ const DrawingPad = () => {
             };
         });
     };
+
+    const handleMouseLeave = () => {
+        handleMouseUp();
+        if (room) {
+            room.awareness.setLocalStateField("cursor", null);
+        }
+    }
 
     const handleMouseUp = () => {
         if (!isDrawing.current) return;
@@ -132,23 +156,50 @@ const DrawingPad = () => {
     return (
         <DrawingPadStyled
             className="box-shadow"
-            width={window.innerWidth * 0.75}
         >
             <NavBar />
             <div id="canvas-wrapper">
-                <CanvasStyled height={window.innerHeight * 0.85}>
+                <CanvasStyled>
                     <Stage
-                        width={window.innerWidth}
-                        height={window.innerHeight}
+                        width={WIDTH}
+                        height={HEIGHT}
                         onMouseDown={handleMouseDown}
                         onMouseMove={handleMouseMove}
                         onMouseUp={handleMouseUp}
-                        onMouseLeave={handleMouseUp}
+                        onMouseLeave={handleMouseLeave}
                         onTouchStart={handleMouseDown}
                         onTouchMove={handleMouseMove}
                         onTouchEnd={handleMouseUp}
                     >
                         <Layer>
+                            {remoteCursors.map((cursor) => (
+                                <Group
+                                    key={cursor.clientId}
+                                    x={cursor.x}
+                                    y={cursor.y}
+                                    listening={false}
+                                >
+                                    <Wedge
+                                        x={0}
+                                        y={0}
+                                        radius={30}
+                                        angle={55}
+                                        rotation={15}
+                                        fill={cursor.color}
+                                        strokeWidth={2}
+                                    />
+                                    <Text
+                                        x={25}
+                                        y={25}
+                                        text={cursor.name}
+                                        fontSize={14}
+                                        fontFamily="Arial"
+                                        fill={cursor.color}
+                                        strokeWidth={1}
+                                        lineJoin="round"
+                                    />
+                                </Group>
+                            ))}
                             {renderedLines.map((line) => (
                                 <Line
                                     key={line.id}
